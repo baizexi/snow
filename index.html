@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>鹏鹏的星河圣诞树</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020919;color:#fff5d9;overflow:hidden;font:16px system-ui;user-select:none;-webkit-user-select:none}canvas,main{position:fixed;inset:0;width:100%;height:100%;touch-action:none}main{pointer-events:none;text-align:center;padding-top:3vh}h1{font:italic clamp(28px,6.7vh,86px)/1.1 Georgia,'Times New Roman',serif;margin:0;text-shadow:0 0 22px #ffd88480}p{margin:1vh 0;font-size:clamp(14px,2vh,20px);letter-spacing:.25em}p:before,p:after{content:"✦";color:#ffd990;padding:0 12px}
+nav,aside{position:fixed;display:flex;gap:12px;align-items:center}nav{bottom:4%;left:50%;transform:translateX(-50%)}aside{right:3%;top:4%}button{background:#081931bb;border:1px solid #cef8ff55;border-radius:40px;color:#f8fbff;display:flex;align-items:center;justify-content:center;gap:9px;height:50px;min-width:50px;padding:0 20px;white-space:nowrap;font:inherit;cursor:pointer;box-shadow:0 4px 18px #00133138;touch-action:manipulation}aside button{padding:0}button:active,button.on{background:#fce6af;color:#1a233a}svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}nav svg{color:#ffe0a2}#hint{position:fixed;bottom:calc(4% + 59px);width:100%;text-align:center;color:#e1efff;font-size:14px;letter-spacing:2px;text-shadow:0 1px 4px #001127;pointer-events:none}body.clean nav,body.clean aside,body.clean #hint{display:none}
+@media(max-width:760px){aside{top:15%;right:3%;flex-direction:column;gap:8px}button{height:44px;min-width:44px;padding:0 13px;font-size:14px;gap:6px}nav{gap:7px}h1{font-size:min(10vw,7vh)}#hint{bottom:calc(4% + 51px)}}@media(max-height:680px){#hint{display:none}}@media(max-height:540px){nav{bottom:2%}#hint{display:none}p{display:none}aside{top:3%;flex-direction:row}button{height:42px;min-width:42px}}
+</style><style>#edit{position:fixed;top:4%;left:3%}.clean #edit,[hidden]{display:none!important}
+#panel{position:fixed;right:12px;top:12px;width:min(370px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:20px;background:#08152bf5;border:1px solid #97c8ff55;border-radius:24px;color:#edf6ff;box-shadow:0 16px 60px #0006}
+#panel header,#panel footer,#panel label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#panel label,#panel footer,#colors{margin-top:16px}#panel strong{font-size:20px}#panel button{font-size:15px;height:44px;padding:0 14px}
+#panel input,#panel select{accent-color:#ffda8f;font:inherit;min-height:36px}
+#panel input[type=text],#panel select{border:1px solid #aec9f955;background:#132747;color:white;padding:9px;border-radius:10px}
+#panel input[type=text],#speed{width:100%;margin:6px 0 0}#auto{width:24px}#panel small{display:block;color:#b2c7dc;margin-top:12px;line-height:1.6}
+#colors{display:grid;grid-template-columns:1fr 1fr;gap:6px}#colors button:before{content:'';border-radius:50%;background:var(--col);width:12px;height:12px;box-shadow:0 0 9px var(--col)}
+#colors [aria-pressed=true]{border-color:#ffda8f;background:#ffffff18}#done,#copy{background:#ffe1aa;color:#142542}#copy{flex:1}#heart.on svg{color:#b5234b;fill:currentColor}
+@media(max-width:850px){#edit{top:15%;padding:0;width:46px}#edit span,nav #heart span,nav #fire span{display:none}nav button{padding:0 10px}nav{gap:5px}}
+@media(max-width:480px){nav button{padding:0 9px;font-size:14px}nav #tone svg,nav #snow svg{display:none}main p{font-size:clamp(12px,3.25vw,15px);letter-spacing:1px}}
+@media(max-width:350px){nav #burst svg{display:none}}
+@media(max-height:540px){#edit{top:3%}main p{display:block;margin:0;font-size:13px;letter-spacing:1px}main{padding-top:1vh}}
+@media(max-height:430px){h1{font-size:5.6vh}main p{font-size:11px}}
+</style>
+<canvas id="sky" aria-label="星河圣诞树，轻点绽放，左右滑动旋转"></canvas>
+<main><h1>Merry Christmas</h1><p>鹏鹏，圣诞快乐</p></main>
+<div id="hint">轻点绽放 · 滑动旋转</div>
+<aside><button id="music" aria-label="音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg></button><button id="full" aria-label="全屏欣赏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button></aside>
+<nav><button id="heart" aria-label="爱心变形" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z"/></svg><span>爱心</span></button><button id="fire" aria-label="烟花"><svg viewBox="0 0 24 24"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l4 4m6 6 4 4M5 19l4-4m6-6 4-4"/></svg><span>烟花</span></button><button id="tone"><svg viewBox="0 0 24 24"><path d="M12 3Q10 9 4 14a5 5 0 0 0 8 6 5 5 0 0 0 8-6Q14 9 12 3Z"/><path d="M12 12v8"/></svg>换色</button><button id="burst"><svg viewBox="0 0 24 24"><path d="M10 4Q11 13 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1v7m-3-3.5h6"/></svg>星光绽放</button><button id="snow"><svg viewBox="0 0 24 24"><path d="M12 1v22M3 6l18 12M3 18L21 6M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4M18 19l-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg><span>大雪</span></button></nav>
+<button id="edit" aria-label="自定义"><svg viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>自定义</span></button>
+<section id="panel" hidden aria-label="圣诞树设置">
+<header><strong>我的圣诞树</strong><button id="done">完成</button></header>
+<label for="msg">树顶祝福</label><input type="text" maxlength="18" id="msg" placeholder="写下你的祝福，最多 18 个字">
+<div id="colors"></div>
+<label for="speed">旋转速度 <output id="value"></output></label><input type="range" id="speed" min="0" max="3" step=".25">
+<label>雪量<select id="flakes"><option value="0">无雪</option><option value="1">轻雪</option><option value="2">大雪</option></select></label>
+<label>自动放烟花<input type="checkbox" id="auto"></label>
+<footer><button id="reset">恢复默认</button><button id="copy">复制专属链接</button></footer>
+<input hidden type="text" readonly id="link" aria-label="专属链接">
+<small>设置自动保存在本机。专属链接包含祝福和设置，打开链接的人都能看到。</small>
+</section>
+<script>
+const $=id=>document.getElementById(id),cv=$('sky'),c=cv.getContext('2d'),bg=document.createElement('canvas'),b=bg.getContext('2d'),R=Math.random,T=2*Math.PI,S=Math.sin,C=Math.cos;
+let W,H,L,X,Y,D,angle=0,theme=0,start=-9000,level=1,drag=null,vel=0,last=0;
+function halo(ctx,x,y,r,col){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function point(ctx,x,y,r,n=4){ctx.beginPath();for(let i=0;i<2*n;i++){let a=i*Math.PI/n,d=i%2?r*(n==4?.19:.46):r;ctx.lineTo(x+S(a)*d,y-C(a)*d)}ctx.closePath();ctx.fill()}
+function resize(){
+W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2400000/W/H));X=W/2;L=Math.min(H*(H<541?.57:.57),W*1.06);Y=(H<541?.47:.49)*H-L*.5;
+for(let q of [c,b]){q.canvas.width=W*D;q.canvas.height=H*D;q.scale(D,D)}
+let g=b.createLinearGradient(0,0,0,H);['#020617','#081937','#194879','#6b9ac1','#112340'].forEach((v,i)=>g.addColorStop(i/4,v));b.fillStyle=g;b.fillRect(0,0,W,H);
+halo(b,X,H*.55,L*.91,'#008fae88');
+for(let i=0;i<3300;i++){let x=R()*W,y=R()*H*.8;b.fillStyle='rgba(202,234,255,'+R()*.8+')';b.fillRect(x,y,1,1)}
+let mx=W*.164,my=H*.22,m=Math.min(W,H)*.039;halo(b,mx,my,m*4,'#a8dbff55');b.fillStyle='#fff6dd';b.beginPath();b.arc(mx,my,m,-.45,4.3);b.arc(mx+m*(C(-.45)+C(4.3)),my+m*(S(-.45)+S(4.3)),m,Math.PI-.45,4.3-Math.PI,true);b.fill();
+for(let j=0;j<4;j++){
+let h=x=>H*(.70+j*.071-.09*Math.abs(x/X-1)+.036*S(8*x/W+j*4)+.017*S(21*x/W+j));
+let col=['#325884','#1c406a','#0c2548','#05132d'][j];b.fillStyle=col;
+for(let x=0;x<W;x++)b.fillRect(x,h(x),1.3,H);
+for(let k=0;k<430/(j+1);k++){
+let x=R()*W,y=h(x)+3,r=(.018+R()*.078)*(1+j*.46)*H*(.34+Math.pow(Math.abs(x/X-1),2)*1.6);
+for(let i=0;i<38;i++){let a=i/38,w=(.015+a*.21)*r*(.6+R()*.5),v=y-r+a*r;b.fillStyle=i%5==0?['#5986ae','#30577e','#1d4165','#122e50'][j]:col;b.beginPath();b.moveTo(x,v-r*.11);b.lineTo(x-w,v);b.lineTo(x,v-r*.028);b.lineTo(x+w,v);b.fill()}
+}}
+}
+onresize=resize;resize();
+const palettes=[['#007c82','#00c7b4','#58f9cb','#cefff4','#ffb638','#fff2b3','#ff3451'],['#2555cc','#508fff','#77eaff','#dcfaff','#aabfff','#ffffff','#df75ff'],['#911a56','#e74d85','#ffa2ca','#fff5ec','#ffb052','#ffefae','#f93d45'],['#9f5012','#e89525','#ffdb72','#fffdeb','#ff9008','#fffbc9','#42ffcf']];
+const sprites=palettes.map(p=>p.map(col=>{let a=document.createElement('canvas');a.width=a.height=64;let q=a.getContext('2d');halo(q,32,32,32,col+'44');halo(q,32,32,15,col+'aa');q.fillStyle=col;q.beginPath();q.arc(32,32,5,0,T);q.fill();q.fillStyle='#ffffffbb';q.beginPath();q.arc(31,31,2.4,0,T);q.fill();return a}));
+let pts=[],flakes=Array.from({length:470},()=>[R(),R(),R(),R()*6]);
+function add(y,r,a,k,size){let u=R()*T,d=.22+R()*.85;pts.push([y,r,a,k,size,C(u)*d,S(u)*d,R()*6])}
+for(let i=0;i<640;i++){let y=Math.sqrt(R()),a=R()*T,r=(.025+.325*y)*(.61+R()*.39);for(let j=0;j<14;j++){let t=R();add(y*.94+t*.065,r*(.6+.4*t),a+.15*t+R()*.13,Math.floor(R()*2.35+(t>.87?.85:0)),.4+R()*1.1)}}
+for(let i=0;i<1800;i++){let y=i/1800;add(y+R()*.024,(.021+.338*y)*(.96+R()*.06),y*T*4.7+R()*.08,i%3?4:5,.6+R()*1.45)}
+for(let i=0;i<175;i++){let y=Math.sqrt(R());add(y,.025+.33*y,R()*T,[6,5,4,6,3][i%5],1.7+R()*2.5)}
+function draw(now){
+requestAnimationFrame(draw);let dt=Math.min(60,now-last);if(dt<29)return;last=now;
+if(!drag){angle+=dt*(.00024*speed+vel);vel*=.94}
+let t=now*.001,f=Math.min(1,(now-start)/3600),e=Math.pow(S(Math.PI*f),2),a=1-e;
+c.drawImage(bg,0,0,W,H);
+for(let i=0;i<75;i++){let x=(i*.618%1)*W,y=(i*i*.1371%1)*H*.69;c.globalAlpha=.55+.4*S(t*2+i);c.fillStyle='#e1fbff';point(c,x,y,2+i%6)}
+c.globalAlpha=1;
+c.save();c.translate(X,Y+L*1.035);c.scale(1,.16);halo(c,0,0,L*.56,palettes[theme][2]+'64');for(let i=0;i<800;i++){let u=i*2.4+t*.2,d=L*(.39+.044*S(i*456)+.012*C(i));c.fillStyle=i%3?'#fff1beaa':'#ffffff66';c.fillRect(C(u)*d,S(u)*d,1.6,8)}c.restore();
+c.globalCompositeOperation='lighter';
+mix+=(Number(heart)-mix)*(1-Math.exp(-dt/330));let imgs=sprites[theme],scale=Math.max(.67,L/440);
+for(let i=0;i<pts.length;i++){
+let p=pts[i],u=p[2]+angle,z=C(u),x=X+L*(S(u)*p[1]*a+p[5]*e),y=Y+L*((p[0]+z*p[1]*.135)*a+(.49+p[6])*e);
+if(mix>.001){x+=(X+L*p[8]*(1+.035*S(t*5))-x)*mix*a;y+=((Y+L*(.43+p[9]*(1+.035*S(t*5))))-y)*mix*a}
+let s=p[4]*scale*(.83+.17*S(t*3+p[7]*17))*(i<8960?5.3:i<10760?4.1:8.6);
+c.globalAlpha=(.64+.35*z)*(i<8960?.78:i<10760?.69:1);c.drawImage(imgs[p[3]],x-s,y-s,2*s,2*s);
+if(i>=10760&&i%7===0){c.fillStyle='#ffebae';point(c,x,y,s*.38)}
+}
+glitter(now,dt);c.globalAlpha=a*(1-mix);let sy=Y-.012*L;halo(c,X,sy,L*.16,'#ffb32daa');halo(c,X,sy,L*.073,'#ffbf30');c.fillStyle='#ffce57';point(c,X,sy,L*.059,5);c.fillStyle='#fffde6';point(c,X,sy,L*.044,5);
+c.globalCompositeOperation='source-over';
+for(let i=0;i<[0,145,470][level];i++){let p=flakes[i],x=p[0]*W+S(t*.7+p[3])*16,y=((p[1]+t*(.025+p[2]*.061))%1)*H;c.globalAlpha=.26+p[2]*.58;c.fillStyle='#f3faff';c.beginPath();c.arc(x,y,.45+p[2]**4*2.45,0,T);c.fill()}
+c.globalAlpha=1
+}
+function explode(){start=performance.now()}
+$('burst').onclick=explode;$('tone').onclick=()=>theme=(theme+1)%4;$('snow').onclick=()=>{level=(level+1)%3;$('snow').querySelector('span').textContent=['飘雪','大雪','停雪'][level]};
+cv.onpointerdown=v=>{cv.setPointerCapture(v.pointerId);drag={x:v.clientX,y:v.clientY,d:0};vel=0};
+cv.onpointermove=v=>{if(!drag)return;fireworks(v.clientX,v.clientY,3);let dx=v.clientX-drag.x;drag.d+=Math.abs(dx)+Math.abs(v.clientY-drag.y);angle+=dx*.011;vel=Math.max(-.005,Math.min(.005,dx*.00035));drag.x=v.clientX;drag.y=v.clientY};
+cv.onpointercancel=()=>drag=null;
+cv.onpointerup=()=>{if(drag&&drag.d<10){if(document.body.classList.contains('clean')){document.body.classList.remove('clean');if(document.fullscreenElement)document.exitFullscreen()}else explode()}drag=null};
+$('full').onclick=()=>{document.body.classList.add('clean');if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};
+document.onfullscreenchange=()=>{if(!document.fullscreenElement)document.body.classList.remove('clean')};
+let ac,timer,idx=0;const song='EEE EEE EGCDE   FFFFFEEEEDDED G EEE EEE EGCDE   FFFFFEEEGGFDC   ';
+function note(){let n=song[idx++%song.length];if(n===' ')return;let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value={C:523,D:587,E:659,F:698,G:784}[n];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.065,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+1.25);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+1.26)}
+$('music').onclick=function(){if(timer){clearInterval(timer);timer=null;ac.suspend()}else{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();note();timer=setInterval(note,300)}this.classList.toggle('on',!!timer);this.setAttribute('aria-pressed',!!timer)};
+</script><script>
+let heart=false,mix=0,speed=1,auto=false,next=0,sparks=[];
+for(const p of pts){
+ let u;do{u=R()*T}while(R()>Math.abs(S(u))+.06);const r=.99-Math.pow(R(),2)*.81;
+ p.push(r*.45*S(u)**3,-r*.028*(13*C(u)-5*C(2*u)-2*C(3*u)-C(4*u)));
+}
+function fireworks(x,y,n=90){
+ let hue=R()*360;
+ for(let i=0;i<n;i++){
+ let u=i*T/n,s=(.4+R()*.6)*L*(n<10?.09:.41);
+ sparks.push({x,y,vx:C(u)*s,vy:S(u)*s,age:0,life:n<10?.5:1+R()*.7,col:'hsl('+((hue+i%3*21)%360)+',100%,74%)'})
+ }
+ sparks=sparks.slice(-820)
+}
+function show(){
+ for(let i=0;i<6;i++)setTimeout(()=>fireworks(W*(i%2?.72+R()*.2:.08+R()*.2),H*(.19+.35*R())),i*380)
+}
+function glitter(now,dt){
+ if(auto&&now>next){show();next=now+8000}
+ c.save();c.lineCap='round';c.lineWidth=2;
+ sparks=sparks.filter(p=>{
+ let t=p.age+=dt/1000;if(t>p.life)return false;
+ let d=(1-Math.exp(-1.55*t))*.645,x=p.x+d*p.vx,y=p.y+d*p.vy+L*.061*t*t;
+ c.globalAlpha=(1-t/p.life)**.75;c.strokeStyle=p.col;c.beginPath();c.moveTo(x,y);c.lineTo(x-p.vx*.043*Math.exp(-1.55*t),y-(p.vy*Math.exp(-1.55*t)+L*.122*t)*.043);c.stroke();
+ c.fillStyle='#fffaea';point(c,x,y,1.7+1.5*S(t*17+p.x));return true
+ });c.restore()
+}
+$('heart').onclick=()=>{heart=!heart;$('heart').classList.toggle('on',heart);$('heart').setAttribute('aria-pressed',heart);if(heart)show()};
+$('fire').onclick=show;
+
+</script><script>
+const panel=$('panel'),msg=$('msg'),colors=['极光绿','冰川蓝','玫瑰粉','香槟金'],defaults=['鹏鹏，圣诞快乐',0,1,1,false];
+function save(){
+ let data=[msg.value,theme,level,speed,auto];
+ try{localStorage.setItem('winter2',JSON.stringify(data))}catch{}
+ if(location.hash)try{history.replaceState(null,'',location.pathname)}catch{}
+ $('link').hidden=true;$('copy').textContent='复制专属链接';
+ return data
+}
+function render(){
+ document.querySelector('main p').textContent=msg.value||'圣诞快乐';
+ $('speed').value=speed;$('value').textContent=speed+'×';$('auto').checked=auto;
+ $('snow').querySelector('span').textContent=['飘雪','大雪','停雪'][level];
+ $('flakes').value=level;
+ Array.from($('colors').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===theme))
+}
+function apply(d){
+ if(!Array.isArray(d)||typeof d[0]!=='string'||![0,1,2,3].includes(d[1])||![0,1,2].includes(d[2])||!Number.isFinite(d[3])||d[3]<0||d[3]>3)d=defaults;
+ msg.value=d[0].slice(0,18);theme=d[1];level=d[2];speed=d[3];auto=d[4]===true;render()
+}
+colors.forEach((name,i)=>{
+ let b=document.createElement('button');b.textContent=name;b.style.setProperty('--col',palettes[i][2]);b.onclick=()=>{theme=i;render();save()};$('colors').appendChild(b)
+});
+function loadPrefs(){try{apply(JSON.parse(location.hash.startsWith('#v=')?decodeURIComponent(location.hash.slice(3)):localStorage.getItem('winter2')))}catch{apply(defaults)}}
+loadPrefs();window.onhashchange=loadPrefs;
+$('edit').onclick=()=>{panel.hidden=false};$('done').onclick=()=>{save();panel.hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.hidden=true});
+msg.oninput=()=>{render();save()};
+$('speed').oninput=e=>{speed=+e.target.value;render();save()};
+$('auto').onchange=e=>{auto=e.target.checked;next=0;save()};
+$('flakes').onchange=e=>{level=+e.target.value;render();save()};
+$('tone').onclick=()=>{theme=(theme+1)%4;render();save()};
+$('snow').onclick=()=>{level=(level+1)%3;render();save()};
+$('reset').onclick=()=>{apply(defaults);save()};
+$('copy').onclick=async()=>{
+ let url=location.origin+location.pathname+'#v='+encodeURIComponent(JSON.stringify(save()));
+ try{await navigator.clipboard.writeText(url);$('copy').textContent='已复制 ✓'}catch{$('link').hidden=false;$('link').value=url;$('link').select();$('copy').textContent='长按下方链接复制'}
+}
+requestAnimationFrame(draw)
+
+</script></html>
